@@ -70,6 +70,15 @@ class GitHubReleaseAsset:
     updated_at: datetime
 
     @property
+    def is_32_bit(self) -> bool:
+        """Whether this is the 32-bit Windows build, which comes second.
+
+        Releases before the 64-bit build was added hold only one Windows
+        zip, which is why a missing mark means the main build.
+        """
+        return "Windows" in self.name and "32-bit" in self.name
+
+    @property
     def platform_suffix(self) -> str:
         if "Windows" in self.name:
             return ".zip"
@@ -180,12 +189,15 @@ def get_trx_releases() -> list[GitHubRelease]:
                 prerelease=item["prerelease"],
                 assets=sorted(
                     assets,
-                    key=lambda asset: {
-                        "windows": 0,
-                        "linux": 1,
-                        "mac": 2,
-                        "tomb-editor": 3,
-                    }.get(asset.platform, -1),
+                    key=lambda asset: (
+                        {
+                            "windows": 0,
+                            "linux": 1,
+                            "mac": 2,
+                            "tomb-editor": 3,
+                        }.get(asset.platform, -1),
+                        asset.is_32_bit,
+                    ),
                 ),
             )
         )
