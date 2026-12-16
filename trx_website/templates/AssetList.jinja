@@ -8,3 +8,6 @@
     {% endif %}
   {% endfor %}
 </ul>
+{% if assets|selectattr('is_32_bit')|list %}
+  <p><small>The 32-bit Windows build is for older computers. Everyone else should use the main Windows build, which is 64-bit.</small></p>
+{% endif %}
